@@ -1,0 +1,4 @@
+.local/bin/agy
+.local/bin/uv
+.local/bin/android
+*.log

@@ -3,7 +3,6 @@ export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 alias ssh="kitten ssh"
 
-
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
@@ -77,6 +76,10 @@ plugins=(git)
 
 source $ZSH/oh-my-zsh.sh
 
+# Fix: ZSH anchor based matching hatası - OMZ'nin r:|=* pattern'ını override et
+# Önce boş kural (tam eşleşme), sonra büyük/küçük harf ve -/_ toleranslı eşleşme.
+zstyle ':completion:*' matcher-list '' 'm:{[:lower:][:upper:]-_}={[:upper:][:lower:]_-}' 'l:|=* r:|=*'
+
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
@@ -92,7 +95,7 @@ source $ZSH/oh-my-zsh.sh
 # fi
 
 # Compilation flags
-export ARCHFLAGS="-arch $(uname -m)"
+#export ARCHFLAGS="-arch $(uname -m)"
 
 # Set personal aliases, overriding those provided by Oh My Zsh libs,
 # plugins, and themes. Aliases can be placed here, though Oh My Zsh
@@ -115,3 +118,11 @@ export PATH="$HOME/.npm-global/bin:$PATH"
 export EDITOR=nvim
 export VISUAL=nvim
 export SYSTEMD_EDITOR=nvim
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/fatih/.local/bin:$PATH"

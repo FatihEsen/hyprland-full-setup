@@ -33,6 +33,9 @@ if [ -d "$HOME/.local/bin" ]; then
     mkdir -p "$DOTFILES_DIR/.local"
     rm -rf "$DOTFILES_DIR/.local/bin"
     cp -r "$HOME/.local/bin" "$DOTFILES_DIR/.local/"
+    # GitHub dosya boyutu sınırı nedeniyle büyük ikili dosyaları yedekten çıkar
+    find "$DOTFILES_DIR/.local/bin" -type f -size +10M -delete 2>/dev/null
+    rm -f "$DOTFILES_DIR/.local/bin/agy" "$DOTFILES_DIR/.local/bin/uv" "$DOTFILES_DIR/.local/bin/android" 2>/dev/null
 fi
 
 # .zshrc dosyasını güncelle

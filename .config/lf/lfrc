@@ -14,7 +14,7 @@ set drawbox
 map <esc> quit
 map . set hidden!
 map <enter> open
-map w &swww img "$f" --transition-type grow --transition-pos center --transition-duration 2 && notify-send "Wallpaper" "Görsel ayarlandı: $(basename "$f")"
+map w &awww img "$f" --transition-type grow --transition-pos center --transition-duration 2 && notify-send "Wallpaper" "Görsel ayarlandı: $(basename "$f")"
 
 # --- Kitty Görüntü Hack'i ---
 # Dosya üzerinde hareket ederken eski resmi temizler

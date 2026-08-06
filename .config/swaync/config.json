@@ -52,10 +52,10 @@
     "buttons-grid": {
       "actions": [
         {
-          "label": "󰤥",
+          "label": "󰤢",
           "command": "bash /home/fatih/.config/swaync/scripts/toggle_wifi.sh",
           "type": "toggle",
-          "tooltip": "󰖩 WiFi: CihanMert\n📶 Sinyal:  69%",
+          "tooltip": "󰖩 WiFi: CihanMert\n📶 Sinyal:  58%",
           "active": true
         },
         {
