@@ -1,22 +1,37 @@
-package.path = package.path .. ";" .. os.getenv("HOME") .. "/.config/hypr/?.lua"
+local home = os.getenv("HOME")
+package.path = package.path .. ";" .. home .. "/.config/hypr/?.lua"
 local mocha = require("mocha")
 
--- Debug
-hl.config({
-    debug = {
-        disable_logs = false,
-    },
-})
+-- Compatibility for IPC commands (Waybar / hyprctl / hypridle)
+workspace = function(arg)
+    return hl.dsp.focus({ workspace = tostring(arg) })
+end
 
--- Degiskenler
+dpms = function(arg)
+    local action = "off"
+    local mon = nil
+    if type(arg) == "table" then
+        action = arg.action or arg.state or arg[1] or "off"
+        mon = arg.monitor or arg[2]
+    elseif type(arg) == "boolean" then
+        action = arg and "on" or "off"
+    elseif arg ~= nil then
+        action = tostring(arg):lower()
+    end
+    local opts = { action = action }
+    if mon then opts.monitor = mon end
+    return hl.dsp.dpms(opts)
+end
+
+-- Değişkenler
 local mainMod = "SUPER"
 local browser = "firefox"
 local fileManager = "thunar"
 local terminal = "kitty"
 local menu = "wofi --show drun -I"
-local screenshotDir = os.getenv("HOME") .. "/Resimler/Screenshots"
+local screenshotDir = home .. "/Resimler/Screenshots"
 
--- Monitor
+-- Monitör
 hl.monitor({
     output = "",
     mode = "preferred",
@@ -24,7 +39,7 @@ hl.monitor({
     scale = 1,
 })
 
--- Ortam Degiskenleri (Environment Variables)
+-- Ortam Değişkenleri (Environment Variables)
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
@@ -33,8 +48,11 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("HYPRCURSOR_SIZE", "24")
 
--- Giris Ayarlari (Input)
+-- Ana Yapılandırma (Core Config)
 hl.config({
+    debug = {
+        disable_logs = false,
+    },
     input = {
         kb_layout = "tr",
         follow_mouse = 1,
@@ -44,10 +62,6 @@ hl.config({
             natural_scroll = true,
         },
     },
-})
-
--- Genel Ayarlar (General)
-hl.config({
     general = {
         gaps_in = 4,
         gaps_out = 6,
@@ -59,25 +73,6 @@ hl.config({
         layout = "dwindle",
         allow_tearing = false,
     },
-})
-
--- Jestler (Gestures)
-hl.gesture({
-    fingers = 3,
-    direction = "horizontal",
-    action = "workspace",
-})
-
-hl.gesture({
-    fingers = 3,
-    direction = "up",
-    action = function()
-        hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/scratchpad")
-    end,
-})
-
--- Dekorasyon (Decoration)
-hl.config({
     decoration = {
         rounding = 8,
         active_opacity = 1.0,
@@ -98,15 +93,37 @@ hl.config({
             color = "rgba(1a1a1aee)",
         },
     },
-})
-
--- Animasyonlar (Animations)
-hl.config({
     animations = {
         enabled = true,
     },
+    dwindle = {
+        preserve_split = true,
+    },
+    misc = {
+        disable_hyprland_logo = false,
+        force_default_wallpaper = 0,
+        vrr = 1,
+        key_press_enables_dpms = true,
+        mouse_move_enables_dpms = true,
+    },
 })
 
+-- Jestler (Gestures)
+hl.gesture({
+    fingers = 3,
+    direction = "horizontal",
+    action = "workspace",
+})
+
+hl.gesture({
+    fingers = 3,
+    direction = "up",
+    action = function()
+        hl.exec_cmd(home .. "/.local/bin/scratchpad")
+    end,
+})
+
+-- Animasyon Eğrileri
 hl.curve("mainCurve", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })
 hl.curve("easeOutExpo", { type = "bezier", points = { {0.16, 1}, {0.3, 1} } })
 hl.curve("overshot", { type = "bezier", points = { {0.13, 0.99}, {0.29, 1.1} } })
@@ -118,26 +135,12 @@ hl.animation({ leaf = "border", enabled = true, speed = 8, bezier = "default" })
 hl.animation({ leaf = "fade", enabled = true, speed = 5, bezier = "default" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "mainCurve", style = "slide" })
 
--- Dwindle Düzeni
-hl.config({
-    dwindle = {
-        preserve_split = true,
-    },
-})
-
--- Çeşitli (Misc)
-hl.config({
-    misc = {
-        disable_hyprland_logo = false,
-        force_default_wallpaper = 0,
-        vrr = 1,
-    },
-})
-
 -- Mouse Kısayolları (Mouse Binds)
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
-hl.bind("mouse:280", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/autoclick.sh"))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }), { mouse = true })
+hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "m-1" }), { mouse = true })
+hl.bind("mouse:280", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/autoclick.sh"))
 
 -- Uygulama ve Kısayol Bağlantıları (Keybinds)
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
@@ -150,15 +153,16 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = 0 }))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + Y", hl.dsp.window.pin())
-hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hyprlock-wrapper"))
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(home .. "/.local/bin/hyprlock-wrapper"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("kitty --class quicknotes -e nvim ~/quicknotes.md"))
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + U", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/scratchpad"))
+hl.bind(mainMod .. " + U", hl.dsp.exec_cmd(home .. "/.local/bin/scratchpad"))
 
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -C"))
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd('cliphist wipe && notify-send "Pano Geçmişi Silindi"'))
 hl.bind(mainMod .. " + SHIFT + U", hl.dsp.exec_cmd("kitty --class scratchpad"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(home .. "/.local/bin/launch-waybar.sh"))
 
 -- Pencere Taşıma ve Odaklama
 hl.bind(mainMod .. " + SHIFT + left", hl.dsp.exec_raw("movewindow l"))
@@ -178,7 +182,7 @@ hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "m-1" }))
 for i = 1, 10 do
     local key = i % 10
     hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.exec_raw("movetoworkspacesilent " .. i))
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.exec_cmd(home .. "/.local/bin/hypr-silent-move.py " .. i))
 end
 
 -- Ekran Görüntüsü Kısayolları
@@ -186,36 +190,24 @@ hl.bind("Print", hl.dsp.exec_cmd('mkdir -p "' .. screenshotDir .. '" && grim - |
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd('mkdir -p "' .. screenshotDir .. '" && grim -g "$(slurp)" - | tee "' .. screenshotDir .. '/$(date +\'%Y%m%d_%H%M%S.png\')" | wl-copy && notify-send "Seçili Alan Kaydedildi"'))
 
 -- Medya ve Ses Tuşları
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"))
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"))
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +5%"))
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"))
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +5%"), { repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { repeating = true })
 
-hl.bind("XF86ScreenSaver", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hyprlock-wrapper"), { locked = true })
-hl.bind("switch:Lid Switch", hl.dsp.exec_cmd("hyprctl keyword misc:disable_lid_switch true"), { locked = true })
-hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("hyprctl keyword misc:disable_lid_switch false"), { locked = true })
+hl.bind("XF86ScreenSaver", hl.dsp.exec_cmd(home .. "/.local/bin/hyprlock-wrapper"), { locked = true })
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd(home .. "/.local/bin/hyprlock-wrapper"), { locked = true })
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd(home .. "/.local/bin/hyprlock-wrapper"), { locked = true })
 
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
-hl.bind("SUPER + M", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/toggle-lock-music"), { locked = true })
+hl.bind("SUPER + M", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-lock-music"), { locked = true })
 
 -- Güç Menüsü
-local powerMenuCmd = [[\
-selected=$(printf " Kilitle\n Askıya Al\n Hibrit Uyku\n Yeniden Başlat\n UEFI ile Yeniden Başlat\n Kapat" | \
-wofi --dmenu --width=300 --height=280 --prompt="Sistem" --cache-file=/dev/null --lines=6 --allow-markup) && \
-case "$selected" in \
-  " Kilitle") ~/.local/bin/hyprlock-wrapper ;; \
-  " Askıya Al") systemctl suspend ;; \
-  " Hibrit Uyku") systemctl hibernate ;; \
-  " Yeniden Başlat") systemctl reboot ;; \
-  " UEFI ile Yeniden Başlat") systemctl reboot --firmware-setup ;; \
-  " Kapat") systemctl poweroff ;; \
-esac]]
-
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(powerMenuCmd))
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(home .. "/.local/bin/powermenu"))
 
 -- Window Rules
 hl.window_rule({
@@ -253,17 +245,20 @@ hl.window_rule({
 -- Otomatik Başlatma (Autostart)
 hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland")
-    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/set-gtk-theme.sh")
+    hl.exec_cmd(home .. "/.local/bin/set-gtk-theme.sh")
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
-    hl.exec_cmd("swaync &")
-    hl.exec_cmd("hypridle &")
-    hl.exec_cmd("awww-daemon &")
+    hl.exec_cmd("swaync")
+    hl.exec_cmd("hypridle")
+    hl.exec_cmd("awww-daemon")
     hl.exec_cmd("libinput-gestures")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("wl-clip-persist --clipboard regular")
-    hl.exec_cmd("sleep 1 && waybar &")
-    hl.exec_cmd("python3 " .. os.getenv("HOME") .. "/.config/swaync/scripts/status_monitor.py &")
+    hl.exec_cmd(home .. "/.local/bin/launch-waybar.sh")
+    hl.exec_cmd("python3 " .. home .. "/.config/swaync/scripts/status_monitor.py")
     hl.exec_cmd("ydotoold")
-    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/blender-filedlg-fix")
+    -- Güç tuşunu logind'in kapatma davranışından alıp Hyprland'e bırak (kısa basış = kilit)
+    hl.exec_cmd("systemd-inhibit --what=handle-power-key --who=hyprland --why='Güç tuşu yönetimi Hyprland için ayrıldı' --mode=block sleep infinity")
+    hl.exec_cmd(home .. "/.local/bin/blender-filedlg-fix")
+    hl.exec_cmd(home .. "/.local/bin/bt-autoconnect.sh --startup")
 end)
